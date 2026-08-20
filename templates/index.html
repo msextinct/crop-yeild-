@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Agri-Predict</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef') no-repeat center/cover;
+            position: relative;
+        }
+
+        /* Overlay */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(34, 139, 34, 0.4);
+            z-index: 0;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            color: #fff;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: calc(100vh - 120px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 20px;
+            width: 380px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        .card img {
+            width: 80px;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        select:focus, input:focus {
+            box-shadow: 0 0 5px #fff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #2d6a4f;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #1b4332;
+            transform: scale(1.03);
+        }
+
+        .spinner {
+            display: none;
+            margin: 10px auto;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.9);
+            color: #1b4332;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            font-size: 12px;
+            position: relative;
+            z-index: 1;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>🌾 Agri-Predict</h1>
+    <p>Smart Crop Yield Prediction System</p>
+</div>
+
+<div class="container">
+    <div class="card">
+
+        <!-- Farm Icon -->
+        <img src="https://cdn-icons-png.flaticon.com/512/628/628324.png">
+
+        <form id="predictForm" action="/predict" method="post">
+
+            <label>📍 State</label>
+            <select id="state" name="state" required onchange="updateDistricts()">
+                <option value="">Select State</option>
+                <option>Tamil Nadu</option>
+                <option>Karnataka</option>
+                <option>Telangana</option>
+                <option>Gujarat</option>
+                <option>West Bengal</option>
+                <option>Madhya Pradesh</option>
+                <option>Uttar Pradesh</option>
+            </select>
+
+            <label>🏙️ District</label>
+            <select id="district" name="district" required>
+                <option value="">Select District</option>
+            </select>
+
+            <label>🌱 Crop</label>
+            <select name="crop" required>
+                <option value="">Select Crop</option>
+                <option>Jute</option>
+                <option>Sugarcane</option>
+                <option>Millets</option>
+                <option>Maize</option>
+                <option>Oilseeds</option>
+                <option>Groundnut</option>
+                <option>Wheat</option>
+                <option>Rice</option>
+                <option>Cotton</option>
+                <option>Pulses</option>
+            </select>
+
+            <button type="submit" class="btn">Predict Yield</button>
+
+            <div class="spinner" id="loading"></div>
+        </form>
+
+        {% if prediction_text %}
+        <div class="result">
+            🌾 Predicted Yield: {{ prediction_text }}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<div class="footer">
+    Supporting Sustainable Agriculture | SDG 2 & SDG 13 🌍
+</div>
+
+<script>
+const districtsData = {
+    "Tamil Nadu": ["Tamil_D63","Tamil_D144","Tamil_D57","Tamil_D125","Tamil_D77"],
+    "Karnataka": ["Karnataka_D58","Karnataka_D119","Karnataka_D81","Karnataka_D117"],
+    "Telangana": ["Telangana_D25","Telangana_D40","Telangana_D55","Telangana_D11"],
+    "Gujarat": ["Gujarat_D75","Gujarat_D69","Gujarat_D46","Gujarat_D4"],
+    "West Bengal": ["West_D95","West_D142","West_D41","West_D46"],
+    "Madhya Pradesh": ["Madhya_D138","Madhya_D10","Madhya_D30","Madhya_D18"],
+    "Uttar Pradesh": ["Uttar_D138","Uttar_D68","Uttar_D42","Uttar_D21"]
+};
+
+function updateDistricts() {
+    const state = document.getElementById("state").value;
+    const districtDropdown = document.getElementById("district");
+
+    districtDropdown.innerHTML = '<option value="">Select District</option>';
+
+    if (districtsData[state]) {
+        districtsData[state].forEach(district => {
+            let option = document.createElement("option");
+            option.value = district;
+            option.text = district;
+            districtDropdown.appendChild(option);
+        });
+    }
+}
+
+document.getElementById("predictForm").addEventListener("submit", function() {
+    document.getElementById("loading").style.display = "block";
+});
+</script>
+
+</body>
+</html>

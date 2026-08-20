@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agri-Predict</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Agri-Predict helps farmers make smarter crop decisions using AI-powered yield prediction based on soil, weather, and agricultural inputs.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #07130c;
+      --bg-soft: #0d1d14;
+      --surface: rgba(255,255,255,0.08);
+      --surface-2: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.14);
+      --text: #eefbf1;
+      --muted: #b7cbbd;
+      --primary: #63d471;
+      --primary-dark: #2c8c4a;
+      --accent: #d7f171;
+      --shadow: 0 20px 60px rgba(0,0,0,0.35);
+      --radius: 24px;
+      --max-width: 1180px;
+    }
+
+    *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html{
+      scroll-behavior: smooth;
+    }
+
+    body{
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(5,14,9,0.78), rgba(5,14,9,0.86)),
+        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before{
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at top left, rgba(99,212,113,0.18), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(215,241,113,0.10), transparent 28%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    a{
+      text-decoration: none;
+      color: inherit;
+    }
+
+    img{
+      max-width: 100%;
+      display: block;
+      border-radius: 22px;
+    }
+
+    .container{
+      width: min(var(--max-width), calc(100% - 2rem));
+      margin: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .navbar{
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 999;
+      transition: 0.35s ease;
+      padding: 1rem 0;
+    }
+
+    .navbar.scrolled{
+      background: rgba(7,19,12,0.72);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+    }
+
+    .nav-wrap{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand{
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-icon{
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(99,212,113,0.25), rgba(215,241,113,0.15));
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: var(--shadow);
+    }
+
+    .nav-links{
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      list-style: none;
+    }
+
+    .nav-links a{
+      color: var(--muted);
+      font-size: 0.96rem;
+      transition: 0.3s ease;
+    }
+
+    .nav-links a:hover{
+      color: var(--text);
+    }
+
+    .nav-actions{
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    .btn{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: none;
+      border-radius: 999px;
+      padding: 0.95rem 1.4rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: 0.3s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary{
+      color: #06240f;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      box-shadow: 0 12px 28px rgba(99,212,113,0.25);
+    }
+
+    .btn-primary:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px rgba(99,212,113,0.35);
+    }
+
+    .btn-secondary{
+      color: var(--text);
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn-secondary:hover{
+      background: rgba(255,255,255,0.12);
+      transform: translateY(-2px);
+    }
+
+    .hero{
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 8rem 0 4rem;
+    }
+
+    .hero-grid{
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .eyebrow{
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: #dff7e4;
+      margin-bottom: 1.2rem;
+      font-size: 0.9rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero h1{
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 5.6rem);
+      line-height: 1.02;
+      margin-bottom: 1rem;
+      letter-spacing: -1.5px;
+      max-width: 10ch;
+    }
+
+    .hero p{
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 58ch;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero-buttons{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-stats{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .mini-stat{
+      min-width: 150px;
+      padding: 1rem 1.1rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+    }
+
+    .mini-stat h3{
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .mini-stat p{
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .hero-card{
+      padding: 1.2rem;
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.05));
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-card-inner{
+      background: linear-gradient(180deg, rgba(9,31,18,0.75), rgba(8,18,13,0.72));
+      border-radius: 22px;
+      padding: 1.4rem;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .predict-top{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .predict-badge{
+      padding: 0.42rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(99,212,113,0.16);
+      color: #c7ffd0;
+      font-size: 0.82rem;
+      border: 1px solid rgba(99,212,113,0.25);
+    }
+
+    .predict-visual{
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 1.2rem;
+      position: relative;
+    }
+
+    .predict-visual img{
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+    }
+
+    .overlay-chip{
+      position: absolute;
+      right: 1rem;
+      bottom: 1rem;
+      background: rgba(6,23,11,0.8);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      padding: 0.8rem 1rem;
+      border-radius: 18px;
+    }
+
+    .overlay-chip strong{
+      display: block;
+      font-size: 1rem;
+    }
+
+    .predict-list{
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .predict-item{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.07);
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .predict-item span:last-child{
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    section{
+      padding: 5.5rem 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-title{
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.3rem);
+      margin-bottom: 0.9rem;
+      letter-spacing: -1px;
+    }
+
+    .section-text{
+      color: var(--muted);
+      max-width: 60ch;
+      margin-bottom: 2.2rem;
+    }
+
+    .glass{
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .problem-solution{
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 1.5rem;
+    }
+
+    .info-block h3{
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .info-block p{
+      color: var(--muted);
+    }
+
+    .feature-grid{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem;
+    }
+
+    .feature-card{
+      padding: 1.6rem;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.045));
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(14px);
+      transition: 0.35s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .feature-card:hover{
+      transform: translateY(-8px);
+      border-color: rgba(99,212,113,0.25);
+    }
+
+    .icon-box{
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, rgba(99,212,113,0.18), rgba(215,241,113,0.08));
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .feature-card h3{
+      font-family: 'Outfit', sans-serif;
+      margin-bottom: 0.5rem;
+      font-size: 1.3rem;
+    }
+
+    .feature-card p{
+      color: var(--muted);
+      font-size: 0.97rem;
+    }
+
+    .steps{
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .step-card{
+      padding: 1.5rem;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .step-no{
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      color: #08210e;
+    }
+
+    .step-card h4{
+      font-family: 'Outfit', sans-serif;
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .step-card p{
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .impact-grid{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .impact-card{
+      text-align: center;
+      padding: 2rem 1rem;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .impact-card h3{
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      background: linear-gradient(135deg, #f3ffbd, #63d471);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.3rem;
+    }
+
+    .impact-card p{
+      color: var(--muted);
+    }
+
+    .cta{
+      text-align: center;
+    }
+
+    .cta .glass{
+      padding: 3rem 1.5rem;
+    }
+
+    .cta p{
+      color: var(--muted);
+      max-width: 50ch;
+      margin: 0.8rem auto 1.5rem;
+    }
+
+    footer{
+      padding: 1.4rem 0 2rem;
+      text-align: center;
+      color: #b7cbbd;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: rgba(0,0,0,0.2);
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 992px){
+      .hero-grid,
+      .problem-solution,
+      .feature-grid,
+      .steps,
+      .impact-grid{
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links{
+        display: none;
+      }
+
+      .hero{
+        padding-top: 7rem;
+      }
+
+      .hero h1{
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 576px){
+      .btn{
+        width: 100%;
+      }
+
+      .hero-buttons{
+        flex-direction: column;
+      }
+
+      .glass,
+      .feature-card,
+      .impact-card,
+      .step-card{
+        padding: 1.2rem;
+      }
+
+      .section-title{
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="container nav-wrap">
+      <a href="/" class="brand">
+        <div class="brand-icon">🌾</div>
+        <span>Agri-Predict</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/predict_page">Predict</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#impact">Impact</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/login" class="btn btn-secondary">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">🌱 Smart agriculture for a data-driven future</div>
+        <h1>Predict crop yield with confidence using AI</h1>
+        <p>
+          Agri-Predict helps farmers, agronomists, and planners make smarter decisions using climate data,
+          soil intelligence, and machine learning-powered yield forecasting.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="/predict_page" class="btn btn-primary">Start Prediction</a>
+          <a href="#features" class="btn btn-secondary">Explore Features</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="mini-stat">
+            <h3>90%+</h3>
+            <p>Prediction accuracy</p>
+          </div>
+          <div class="mini-stat">
+            <h3>7+</h3>
+            <p>States covered</p>
+          </div>
+          <div class="mini-stat">
+            <h3>10+</h3>
+            <p>Supported crops</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-inner">
+          <div class="predict-top">
+            <h3 style="font-family:'Outfit',sans-serif;font-size:1.4rem;">Live Prediction View</h3>
+            <span class="predict-badge">AI Ready</span>
+          </div>
+
+          <div class="predict-visual">
+            <img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1200&q=80" alt="Green farmland and crops">
+            <div class="overlay-chip">
+              <strong>Estimated Yield</strong>
+              <span>4.8 tons / hectare</span>
+            </div>
+          </div>
+
+          <div class="predict-list">
+            <div class="predict-item"><span>Soil Health</span><span>Optimal</span></div>
+            <div class="predict-item"><span>Rainfall Analysis</span><span>Moderate</span></div>
+            <div class="predict-item"><span>Crop Suitability</span><span>High</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="problem-solution">
+        <div class="glass info-block">
+          <h3>The Problem</h3>
+          <p>
+            Farmers often face uncertainty because of changing climate patterns, soil variability,
+            and delayed access to useful insights. Manual estimation methods can be slow, inconsistent,
+            and difficult to scale.
+          </p>
+        </div>
+
+        <div class="glass info-block">
+          <h3>Our Solution</h3>
+          <p>
+            Agri-Predict combines machine learning with agricultural data to forecast crop yield quickly
+            and accurately. With a clean prediction workflow, users can move from input to insight in seconds.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <h2 class="section-title">Built for modern farming decisions</h2>
+      <p class="section-text">
+        Every prediction is powered by key agricultural signals so farmers can plan with more clarity,
+        lower uncertainty, and better timing.
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon-box">🌦</div>
+          <h3>Weather Analysis</h3>
+          <p>Evaluate rainfall, humidity, and temperature patterns that directly affect crop productivity.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="icon-box">🌱</div>
+          <h3>Soil Intelligence</h3>
+          <p>Use N, P, K values and pH insights to better understand crop compatibility and field health.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="icon-box">📊</div>
+          <h3>Machine Learning Model</h3>
+          <p>Generate reliable, instant predictions through an AI-driven model trained for agricultural forecasting.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="section-title">How it works</h2>
+      <p class="section-text">
+        The workflow is simple, fast, and designed to help users get useful yield estimates without complexity.
+      </p>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-no">1</div>
+          <h4>Select Location</h4>
+          <p>Choose the state and district to match regional agricultural conditions.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-no">2</div>
+          <h4>Choose Crop</h4>
+          <p>Select the crop you want to analyze for yield prediction.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-no">3</div>
+          <h4>Process Inputs</h4>
+          <p>The AI model evaluates weather, soil, and agricultural factors together.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-no">4</div>
+          <h4>View Prediction</h4>
+          <p>Get an instant estimate that supports smarter planning and resource allocation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="impact">
+    <div class="container">
+      <h2 class="section-title">Impact at a glance</h2>
+      <p class="section-text">
+        Agri-Predict is designed to support sustainable, efficient, and informed agricultural planning.
+      </p>
+
+      <div class="impact-grid">
+        <div class="impact-card">
+          <h3>90%+</h3>
+          <p>Accuracy</p>
+        </div>
+        <div class="impact-card">
+          <h3>7+</h3>
+          <p>States Covered</p>
+        </div>
+        <div class="impact-card">
+          <h3>10+</h3>
+          <p>Crops Supported</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <div class="glass">
+        <h2 class="section-title">Start smart farming today</h2>
+        <p>
+          Turn agricultural data into practical decisions with faster and more confident crop yield prediction.
+        </p>
+        <a href="/predict_page" class="btn btn-primary">Predict Now</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Supporting Sustainable Agriculture | SDG 2 & SDG 13 🌍
+  </footer>
+
+  <script>
+    window.addEventListener("scroll", function () {
+      document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 30);
+    });
+  </script>
+</body>
+</html>

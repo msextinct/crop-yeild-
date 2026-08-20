@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agri-Predict Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #f5f1e8;
+      --bg-soft: #efe8da;
+      --panel: #fffdf8;
+      --text: #1f2a1f;
+      --muted: #6a756a;
+      --line: #ded7c9;
+      --primary: #3f7d3b;
+      --primary-dark: #2f5f2c;
+      --accent: #dcefcf;
+      --accent-2: #f2dba8;
+      --shadow: 0 20px 50px rgba(43, 57, 45, 0.10);
+      --radius-xl: 34px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      font-family:'Manrope', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(220,239,207,0.8), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(242,219,168,0.6), transparent 24%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .wrapper{
+      width:min(1120px, 100%);
+      background:var(--panel);
+      border-radius:40px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      min-height:700px;
+      border:1px solid rgba(63,125,59,0.08);
+    }
+
+    .left{
+      position:relative;
+      padding:42px;
+      background:
+        linear-gradient(180deg, rgba(220,239,207,0.55), rgba(255,255,255,0.2)),
+        #edf5e7;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      overflow:hidden;
+    }
+
+    .left::before{
+      content:"";
+      position:absolute;
+      width:340px;
+      height:340px;
+      background:rgba(63,125,59,0.08);
+      border-radius:50%;
+      top:-110px;
+      left:-110px;
+    }
+
+    .left::after{
+      content:"";
+      position:absolute;
+      width:240px;
+      height:240px;
+      background:rgba(242,219,168,0.45);
+      border-radius:42% 58% 65% 35% / 42% 45% 55% 58%;
+      bottom:-70px;
+      right:-60px;
+    }
+
+    .brand{
+      position:relative;
+      z-index:2;
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .brand-icon{
+      width:50px;
+      height:50px;
+      border-radius:18px;
+      background:#ffffff;
+      display:grid;
+      place-items:center;
+      box-shadow:0 10px 25px rgba(40,60,40,0.08);
+      font-size:1.35rem;
+    }
+
+    .brand h2{
+      font-size:1.2rem;
+      font-weight:800;
+      margin-bottom:2px;
+    }
+
+    .brand p{
+      font-size:0.9rem;
+      color:var(--muted);
+    }
+
+    .hero{
+      position:relative;
+      z-index:2;
+      max-width:470px;
+      margin-top:20px;
+    }
+
+    .tag{
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:999px;
+      background:#ffffff;
+      color:var(--primary-dark);
+      font-size:0.85rem;
+      font-weight:700;
+      margin-bottom:18px;
+      box-shadow:0 10px 20px rgba(0,0,0,0.04);
+    }
+
+    .hero h1{
+      font-family:'DM Serif Display', serif;
+      font-size:clamp(2.6rem, 4vw, 4.8rem);
+      line-height:1;
+      font-weight:400;
+      margin-bottom:18px;
+      letter-spacing:-0.5px;
+    }
+
+    .hero p{
+      color:var(--muted);
+      font-size:1rem;
+      line-height:1.7;
+      margin-bottom:28px;
+      max-width:44ch;
+    }
+
+    .cards{
+      display:grid;
+      gap:14px;
+      max-width:430px;
+    }
+
+    .info-card{
+      background:rgba(255,255,255,0.72);
+      border:1px solid rgba(63,125,59,0.08);
+      border-radius:20px;
+      padding:16px 18px;
+      display:flex;
+      align-items:flex-start;
+      gap:14px;
+      backdrop-filter: blur(4px);
+    }
+
+    .info-icon{
+      min-width:42px;
+      height:42px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      background:var(--accent);
+      font-size:1rem;
+    }
+
+    .info-card strong{
+      display:block;
+      font-size:0.98rem;
+      margin-bottom:3px;
+    }
+
+    .info-card span{
+      color:var(--muted);
+      font-size:0.9rem;
+      line-height:1.5;
+    }
+
+    .stats{
+      position:relative;
+      z-index:2;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:26px;
+    }
+
+    .chip{
+      background:#ffffff;
+      border:1px solid rgba(63,125,59,0.08);
+      border-radius:999px;
+      padding:10px 14px;
+      font-size:0.88rem;
+      color:var(--muted);
+      box-shadow:0 8px 18px rgba(0,0,0,0.04);
+    }
+
+    .right{
+      padding:52px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#fffdf8;
+    }
+
+    .form-box{
+      width:100%;
+      max-width:410px;
+    }
+
+    .top-link{
+      text-align:right;
+      margin-bottom:26px;
+      font-size:0.92rem;
+      color:var(--muted);
+    }
+
+    .top-link a{
+      color:var(--primary);
+      font-weight:700;
+      text-decoration:none;
+    }
+
+    .top-link a:hover{
+      text-decoration:underline;
+    }
+
+    .form-head h3{
+      font-size:2rem;
+      font-weight:800;
+      margin-bottom:10px;
+      color:var(--text);
+    }
+
+    .form-head p{
+      color:var(--muted);
+      line-height:1.6;
+      margin-bottom:28px;
+    }
+
+    .social{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-bottom:22px;
+    }
+
+    .social button{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:16px;
+      height:52px;
+      font-weight:700;
+      cursor:pointer;
+      transition:0.25s ease;
+    }
+
+    .social button:hover{
+      transform:translateY(-2px);
+      border-color:#c6d3c2;
+      box-shadow:0 10px 24px rgba(0,0,0,0.05);
+    }
+
+    .divider{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin:6px 0 22px;
+      color:#8b9488;
+      font-size:0.88rem;
+    }
+
+    .divider::before,
+    .divider::after{
+      content:"";
+      flex:1;
+      height:1px;
+      background:var(--line);
+    }
+
+    .field{
+      margin-bottom:16px;
+    }
+
+    .field label{
+      display:block;
+      margin-bottom:8px;
+      font-size:0.92rem;
+      font-weight:700;
+    }
+
+    .field input{
+      width:100%;
+      height:54px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:0 16px;
+      font-size:0.96rem;
+      outline:none;
+      transition:0.25s ease;
+      background:#fff;
+      color:var(--text);
+    }
+
+    .field input:focus{
+      border-color:#88ad83;
+      box-shadow:0 0 0 4px rgba(63,125,59,0.10);
+    }
+
+    .password-wrap{
+      position:relative;
+    }
+
+    .password-wrap button{
+      position:absolute;
+      top:50%;
+      right:14px;
+      transform:translateY(-50%);
+      border:none;
+      background:none;
+      font-weight:700;
+      color:var(--primary);
+      cursor:pointer;
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin:6px 0 22px;
+      flex-wrap:wrap;
+    }
+
+    .remember{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:0.9rem;
+      color:var(--muted);
+    }
+
+    .remember input{
+      accent-color:var(--primary);
+    }
+
+    .row a{
+      color:var(--primary);
+      font-size:0.92rem;
+      font-weight:700;
+      text-decoration:none;
+    }
+
+    .row a:hover{
+      text-decoration:underline;
+    }
+
+    .login-btn{
+      width:100%;
+      height:56px;
+      border:none;
+      border-radius:18px;
+      background:var(--primary);
+      color:white;
+      font-size:1rem;
+      font-weight:800;
+      cursor:pointer;
+      transition:0.25s ease;
+      box-shadow:0 12px 24px rgba(63,125,59,0.22);
+    }
+
+    .login-btn:hover{
+      background:var(--primary-dark);
+      transform:translateY(-2px);
+    }
+
+    .footer-note{
+      margin-top:22px;
+      text-align:center;
+      color:var(--muted);
+      font-size:0.9rem;
+      line-height:1.6;
+    }
+
+    @media (max-width: 960px){
+      .wrapper{
+        grid-template-columns:1fr;
+      }
+
+      .left,
+      .right{
+        padding:28px;
+      }
+
+      .hero h1{
+        max-width:100%;
+      }
+    }
+
+    @media (max-width: 560px){
+      body{
+        padding:12px;
+      }
+
+      .wrapper{
+        border-radius:24px;
+      }
+
+      .left,
+      .right{
+        padding:20px;
+      }
+
+      .social{
+        grid-template-columns:1fr;
+      }
+
+      .hero h1{
+        font-size:2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <div class="left">
+      <div class="brand">
+        <div class="brand-icon">🌾</div>
+        <div>
+          <h2>Agri-Predict</h2>
+          <p>Smarter crop decisions with AI</p>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="tag">Sustainable farming platform</div>
+        <h1>Grow with insight, not guesswork.</h1>
+        <p>
+          Access crop predictions, weather-based analysis, and soil insights from one clean dashboard
+          built for modern agricultural planning.
+        </p>
+
+        <div class="cards">
+          <div class="info-card">
+            <div class="info-icon">🌦</div>
+            <div>
+              <strong>Weather-aware forecasting</strong>
+              <span>Use rainfall, humidity, and temperature patterns to improve planning.</span>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon">🌱</div>
+            <div>
+              <strong>Soil intelligence</strong>
+              <span>Analyze N, P, K and pH data for better crop suitability decisions.</span>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon">📈</div>
+            <div>
+              <strong>Fast yield prediction</strong>
+              <span>Get instant AI-powered estimates to support confident action.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="chip">90%+ Accuracy</div>
+        <div class="chip">7+ States Covered</div>
+        <div class="chip">10+ Crops Supported</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="form-box">
+        <div class="top-link">
+          New here? <a href="/register">Create account</a>
+        </div>
+
+        <div class="form-head">
+          <h3>Welcome back</h3>
+          <p>Sign in to continue to your Agri-Predict dashboard.</p>
+        </div>
+
+        <div class="social">
+          <button type="button">Sign in with Google</button>
+          <button type="button">Sign in with OTP</button>
+        </div>
+
+        <div class="divider">or use email</div>
+
+        <form action="/login" method="POST">
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="deepika@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="password" name="password" placeholder="Enter your password" required>
+              <button type="button" onclick="togglePassword()">Show</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="remember">
+              <input type="checkbox" name="remember">
+              Remember me
+            </label>
+            <a href="/forgot-password">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="login-btn">Login</button>
+        </form>
+
+        <div class="footer-note">
+          Secure access to AI-powered crop yield prediction and agricultural insights.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePassword() {
+      const password = document.getElementById("password");
+      const btn = document.querySelector(".password-wrap button");
+      if (password.type === "password") {
+        password.type = "text";
+        btn.textContent = "Hide";
+      } else {
+        password.type = "password";
+        btn.textContent = "Show";
+      }
+    }
+  </script>
+
+</body>
+</html>
